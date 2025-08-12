@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resolution Selector</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .neon-text {
+    color: #0ff;
+    text-shadow:
+      0 0 5px #0ff,
+      0 0 10px #0ff,
+      0 0 20px #0ff,
+      0 0 40px #0ff;
+  }
+  .fade-in {
+    animation: fadeIn 2s ease forwards;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body class="bg-black text-white h-screen flex flex-col justify-between items-center">
+
+  <!-- Background music -->
+  <audio id="bgMusic" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Neon message -->
+  <div id="neonMessage" class="absolute top-4 text-center w-full opacity-0">
+    <h1 class="text-xl neon-text">the real one is looking at the screen right now 🫵 star</h1>
+  </div>
+
+  <!-- Image container -->
+  <div id="imageContainer" class="flex-grow flex justify-center items-center">
+    <!-- Images will appear here -->
+  </div>
+
+  <!-- Resolution selector -->
+  <div class="pb-4">
+    <select id="resolutionSelect" class="bg-gray-800 text-white p-2 rounded">
+      <option value="">Select resolution</option>
+      <option value="144p">144p</option>
+      <option value="240p">240p</option>
+      <option value="480p">480p</option>
+      <option value="720p">720p</option>
+      <option value="1040p">1040p</option>
+    </select>
+  </div>
+
+<script>
+const imageMap = {
+  '144p': 'img1.png',
+  '240p': 'img2.png',
+  '480p': 'img3.png',
+  '720p': 'img4.png'
+};
+
+const select = document.getElementById('resolutionSelect');
+const imageContainer = document.getElementById('imageContainer');
+const neonMessage = document.getElementById('neonMessage');
+const bgMusic = document.getElementById('bgMusic');
+
+let musicStarted = false;
+
+select.addEventListener('change', () => {
+  const value = select.value.trim(); // Make sure there’s no hidden whitespace
+  console.log("Selected value:", value);
+
+  imageContainer.innerHTML = '';
+  neonMessage.classList.remove('fade-in');
+  neonMessage.style.opacity = 0;
+
+  // Start music only once
+  if (!musicStarted && value) {
+    bgMusic.play().catch(err => console.log("Autoplay blocked until user interacts:", err));
+    musicStarted = true;
+  }
+
+  if (value === '1040p') {
+    document.body.style.backgroundColor = 'black';
+    setTimeout(() => {
+      neonMessage.classList.add('fade-in');
+      neonMessage.style.opacity = 1;
+    }, 4000);
+  } else if (imageMap[value]) {
+    const img = document.createElement('img');
+    img.src = imageMap[value];
+    img.className = 'max-h-full max-w-full';
+
+    img.onerror = () => {
+      console.error(`Failed to load image: ${imageMap[value]}`);
+      img.src = 'placeholder.png'; // Optional: fallback image
+    };
+
+    imageContainer.appendChild(img);
+  } else {
+    console.warn(`No mapping found for value: ${value}`);
+  }
+});
+</script>
+
+
+</body>
+</html>
